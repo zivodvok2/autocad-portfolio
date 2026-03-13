@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoCAD Portfolio — 2D · 3D · Projects</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface2: #1a1a1a;
+      --border: #222222;
+      --accent: #c8f135;
+      --accent2: #3bf;
+      --text: #e8e8e0;
+      --muted: #666;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.05s, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease-out, width 0.2s, height 0.2s;
+      opacity: 0.5;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    .logo span { color: var(--text); }
+    nav { display: flex; gap: 2rem; }
+    nav a {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    nav a:hover, nav a.active { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 4rem 2rem 5rem;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+      opacity: 0.4;
+    }
+    .hero-accent-line {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    }
+    .hero-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s forwards;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 14vw, 14rem);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+      -webkit-text-stroke: 0px;
+    }
+    .hero-sub {
+      margin-top: 2rem;
+      display: flex;
+      gap: 3rem;
+      align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .hero-sub p {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 380px;
+    }
+    .stats { display: flex; gap: 2.5rem; }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* FILTERS */
+    .filter-bar {
+      padding: 1.5rem 2rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-right: 0.5rem;
+    }
+    .filter-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 2px;
+      cursor: none;
+      letter-spacing: 0.05em;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+    .search-wrap {
+      margin-left: auto;
+      position: relative;
+    }
+    .search-wrap input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.4rem 0.8rem 0.4rem 2rem;
+      border-radius: 2px;
+      width: 220px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-wrap input:focus { border-color: var(--accent2); }
+    .search-icon {
+      position: absolute;
+      left: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    /* GRID */
+    .gallery-section {
+      padding: 2rem;
+    }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      letter-spacing: 0.05em;
+    }
+    .section-count {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border);
+    }
+    .card {
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      group: true;
+      cursor: none;
+    }
+    .card:hover .card-overlay { opacity: 1; }
+    .card:hover .card-img img { transform: scale(1.04); }
+    .card:hover .card-index { color: var(--accent); }
+    .card-img {
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      background: var(--surface);
+      position: relative;
+    }
+    .card-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+      display: block;
+    }
+    .card-img-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface2);
+    }
+    .placeholder-icon {
+      font-size: 2.5rem;
+      opacity: 0.15;
+    }
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(200,241,53,0.12), rgba(51,187,255,0.08));
+      border: 1px solid rgba(200,241,53,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .overlay-btn {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid;
+      border-radius: 2px;
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.15s;
+      cursor: none;
+    }
+    .btn-img {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+    .btn-pdf {
+      background: transparent;
+      border-color: #fff5;
+      color: #fff;
+    }
+    .btn-pdf:hover {
+      border-color: #fff;
+    }
+    .btn-dwg {
+      background: transparent;
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+    .card-info {
+      padding: 0.9rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .card-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+      font-family: var(--font-mono);
+    }
+    .card-index {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--border);
+      line-height: 1;
+      transition: color 0.2s;
+      flex-shrink: 0;
+      margin-left: 0.5rem;
+    }
+    .category-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+    .pill-2d { background: rgba(200,241,53,0.12); color: var(--accent); }
+    .pill-3d { background: rgba(51,187,255,0.12); color: var(--accent2); }
+    .pill-proj { background: rgba(255,120,100,0.12); color: #ff7864; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-img-wrap {
+      background: var(--surface2);
+      aspect-ratio: 16/9;
+      overflow: hidden;
+    }
+    .modal-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+    }
+    .modal-body { padding: 1.5rem 2rem; }
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      letter-spacing: 0.04em;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .modal-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.6rem 1.4rem;
+      border: 1px solid;
+      border-radius: 2px;
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.15s;
+      cursor: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .modal-btn-primary { background: var(--accent); border-color: var(--accent); color: #000; }
+    .modal-btn-secondary { background: transparent; border-color: var(--border); color: var(--muted); }
+    .modal-btn-secondary:hover { border-color: var(--text); color: var(--text); }
+    .modal-btn-dwg { background: transparent; border-color: var(--accent2); color: var(--accent2); }
+    .modal-close {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      cursor: none;
+      z-index: 10;
+      transition: all 0.15s;
+    }
+    .modal-close:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer p {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1/-1;
+      padding: 5rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    @media (max-width: 640px) {
+      .hero h1 { font-size: clamp(3.5rem, 18vw, 7rem); }
+      .hero-sub { flex-direction: column; gap: 1.5rem; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">AUTO<span>CAD</span></div>
+  <nav>
+    <a href="#2d" class="filter-nav" data-filter="2D">2D Drawings</a>
+    <a href="#3d" class="filter-nav" data-filter="3D">3D Drawings</a>
+    <a href="#projects" class="filter-nav" data-filter="Project">Projects</a>
+    <a href="#all" class="filter-nav active" data-filter="All">All</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-accent-line"></div>
+  <div class="hero-label">// Technical Drawing Portfolio</div>
+  <h1>AUTO<em>CAD</em><br>PORTFOLIO</h1>
+  <div class="hero-sub">
+    <p>A curated collection of 60 precision-engineered drawings spanning 2D drafting, 3D modelling, and complete architectural &amp; electrical project documentation.</p>
+    <div class="stats">
+      <div class="stat-item"><div class="stat-num">30</div><div class="stat-label">2D Drawings</div></div>
+      <div class="stat-item"><div class="stat-num">20</div><div class="stat-label">3D Models</div></div>
+      <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">Projects</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTERS -->
+<div class="filter-bar">
+  <span class="filter-label">FILTER //</span>
+  <button class="filter-btn active" data-filter="All">All <span class="count-all"></span></button>
+  <button class="filter-btn" data-filter="2D">2D</button>
+  <button class="filter-btn" data-filter="3D">3D</button>
+  <button class="filter-btn" data-filter="Project">Projects</button>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="search" placeholder="Search drawings..." />
+  </div>
+</div>
+
+<!-- GALLERY -->
+<section class="gallery-section" id="gallery">
+  <div class="section-header">
+    <span class="section-title" id="section-label">ALL DRAWINGS</span>
+    <span class="section-count" id="result-count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="modal-img-wrap">
+      <img id="modal-img" src="" alt="" />
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="modal-title"></div>
+      <div style="margin-top:0.5rem; font-family:var(--font-mono); font-size:0.75rem; color:var(--muted)" id="modal-desc"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AUTOCAD</div>
+  <p>60 Drawings · 2D · 3D · Projects</p>
+  <p>Built with precision. Hosted on Vercel.</p>
+</footer>
+
+<script>
+  // ── CURSOR ──────────────────────────────────────────────────────────────
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animate() {
+    rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animate);
+  })();
+  document.querySelectorAll('a,button,input').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.width = '18px'; cursor.style.height = '18px'; });
+    el.addEventListener('mouseleave', () => { cursor.style.width = '10px'; cursor.style.height = '10px'; });
+  });
+
+  // ── DATA ────────────────────────────────────────────────────────────────
+  // Exact filenames from source — some files use "1.0.ext", others just "8.ext"
+  const drawings2D = [
+    { n:1,  img:'1.0.png', pdf:'1.0.pdf', dwg:'1.0.dwg' },
+    { n:2,  img:'2.0.png', pdf:'2.0.pdf', dwg:'2.0.dwg' },
+    { n:3,  img:'3.0.png', pdf:'3.0.pdf', dwg:'3.0.dwg' },
+    { n:4,  img:'4.0.png', pdf:'4.0.pdf', dwg:'4.0.dwg' },
+    { n:5,  img:'5.0.png', pdf:'5.0.pdf', dwg:'5.0.dwg' },
+    { n:6,  img:'6.0.png', pdf:'6.0.pdf', dwg:'6.0.dwg' },
+    { n:7,  img:'7.0.png', pdf:'7.0.pdf', dwg:'7.0.dwg' },
+    { n:8,  img:'8.png',   pdf:'8.0.pdf', dwg:'8.0.dwg' },
+    { n:9,  img:'9.jpg',   pdf:'9.pdf',   dwg:'9.dwg'   },
+    { n:10, img:'10.0.PNG',pdf:'10.0.pdf',dwg:'10.0.dwg'},
+    { n:11, img:'11.0.png',pdf:'11.0.pdf',dwg:'11.0.dwg'},
+    { n:12, img:'12.jpg',  pdf:'12.0.pdf',dwg:'12.0.dwg'},
+    { n:13, img:'13.0.png',pdf:'13.0.pdf',dwg:'13.0.dwg'},
+    { n:14, img:'14.0.png',pdf:'14.0.pdf',dwg:'14.0.dwg'},
+    { n:15, img:'15.0.png',pdf:'15.0.pdf',dwg:'15.0.dwg'},
+    { n:16, img:'16.0.png',pdf:'16.0.pdf',dwg:'16.0.dwg'},
+    { n:17, img:'17.png',  pdf:'17.0.pdf',dwg:'17.0.dwg'},
+    { n:18, img:'18.0.png',pdf:'18.0.pdf',dwg:'18.0.dwg'},
+    { n:19, img:'19.png',  pdf:'19.0.pdf',dwg:'19.0.dwg'},
+    { n:20, img:'20.0.png',pdf:'20.0.pdf',dwg:'20.0.dwg'},
+    { n:21, img:'21.jpg',  pdf:'21.0.pdf',dwg:'21.0.dwg'},
+    { n:22, img:'22.0.png',pdf:'22.0.pdf',dwg:'22.0.dwg'},
+    { n:23, img:'23.0.png',pdf:'23.0.pdf',dwg:'23.0.dwg'},
+    { n:24, img:'24.0.png',pdf:'24.0.pdf',dwg:'24.0.dwg'},
+    { n:25, img:'25.png',  pdf:'25.pdf',  dwg:'25.0.dwg'},
+    { n:26, img:'26.0.png',pdf:'26.0.pdf',dwg:'26.0.dwg'},
+    { n:27, img:'27.png',  pdf:'27.0.pdf',dwg:'27.0.dwg'},
+    { n:28, img:'28.png',  pdf:'28.0.pdf',dwg:'28.0.dwg'},
+    { n:29, img:'29.png',  pdf:'29.0.pdf',dwg:'29.dwg'  },
+    { n:30, img:'30.png',  pdf:'30.0.pdf',dwg:'30.dwg'  },
+  ].map(d => ({
+    id: `2d-${d.n}`, title: `2D Drawing ${d.n}`, category: '2D',
+    img: `2d/${d.img}`, pdf: `2d/${d.pdf}`, dwg: `2d/${d.dwg}`,
+    desc: '2D technical drawing'
+  }));
+
+  // 3D — IMGs use "1.png"/"2.png" for 1-2, "3.0.png" onwards; PDFs/DWGs all "N.0.ext"
+  const drawings3D = [
+    { n:1,  img:'1.png'   },
+    { n:2,  img:'2.png'   },
+    { n:3,  img:'3.0.png' },
+    { n:4,  img:'4.0.png' },
+    { n:5,  img:'5.0.png' },
+    { n:6,  img:'6.0.png' },
+    { n:7,  img:'7.png'   },
+    { n:8,  img:'8.0.png' },
+    { n:9,  img:'9.0.png' },
+    { n:10, img:'10.0.png'},
+    { n:11, img:'11.0.png'},
+    { n:12, img:'12.0.png'},
+    { n:13, img:'13.0.png'},
+    { n:14, img:'14.0.png'},
+    { n:15, img:'15.0.png'},
+    { n:16, img:'16.0.png'},
+    { n:17, img:'17.0.png'},
+    { n:18, img:'18.0.png'},
+    { n:19, img:'19.0.png'},
+    { n:20, img:'20.0.png'},
+  ].map(d => ({
+    id: `3d-${d.n}`, title: `3D Drawing ${d.n}`, category: '3D',
+    img: `3d/${d.img}`,
+    pdf: `3d/${d.n}.0.pdf`,
+    dwg: `3d/${d.n}.0.dwg`,
+    desc: '3D model drawing'
+  }));
+
+  // Projects — multiple images shown as gallery; first image is the card thumbnail
+  const projects = [
+    {
+      id: 'p1', title: 'Door Bell Circuit', category: 'Project',
+      img: 'projects/doorbell/circuit.png',
+      images: ['projects/doorbell/circuit.png'],
+      pdf: null,
+      dwg: 'projects/doorbell/circuit.dwg',
+      desc: 'Electrical schematic for a door bell circuit system.'
+    },
+    {
+      id: 'p2', title: 'Elevation & Section', category: 'Project',
+      img: 'projects/elevation/2-front elevation.jpg',
+      images: [
+        'projects/elevation/2-front elevation.jpg',
+        'projects/elevation/3- East elevation.jpg',
+        'projects/elevation/4- east west section.jpg',
+      ],
+      pdf: null,
+      dwg: 'projects/elevation/front elevation.dwg',
+      extraDwg: [
+        { label: 'East Elevation DWG', file: 'projects/elevation/East elevation.dwg' },
+        { label: 'East-West Section DWG', file: 'projects/elevation/east west section view.dwg' },
+      ],
+      desc: 'Front elevation, east elevation, and east-west section views.'
+    },
+    {
+      id: 'p3', title: 'Floor Plan', category: 'Project',
+      img: 'projects/floorplan/1-floor plan.png',
+      images: ['projects/floorplan/1-floor plan.png'],
+      pdf: null,
+      dwg: 'projects/floorplan/Floor Plan.dwg',
+      desc: 'Detailed residential floor plan layout.'
+    },
+    {
+      id: 'p4', title: 'Foundation Plan', category: 'Project',
+      img: 'projects/foundation/foundation plan.png',
+      images: ['projects/foundation/foundation plan.png'],
+      pdf: null,
+      dwg: 'projects/foundation/foundation plan.dwg',
+      desc: 'Structural foundation plan with dimensions.'
+    },
+    {
+      id: 'p5', title: 'Stair Plan', category: 'Project',
+      img: 'projects/stair/5-stair top plan.jpg',
+      images: [
+        'projects/stair/5-stair top plan.jpg',
+        'projects/stair/6-stair front section.jpg',
+      ],
+      pdf: null,
+      dwg: 'projects/stair/stairs.dwg',
+      desc: 'Stair top plan and front section views.'
+    },
+  ];
+
+  const ALL = [...drawings2D, ...drawings3D, ...projects];
+  let currentFilter = 'All';
+  let searchTerm = '';
+
+  // ── RENDER ───────────────────────────────────────────────────────────────
+  function pillClass(cat) {
+    if (cat === '2D') return 'pill-2d';
+    if (cat === '3D') return 'pill-3d';
+    return 'pill-proj';
+  }
+
+  function filtered() {
+    return ALL.filter(d => {
+      const matchCat = currentFilter === 'All' || d.category === currentFilter;
+      const matchSearch = !searchTerm || d.title.toLowerCase().includes(searchTerm);
+      return matchCat && matchSearch;
+    });
+  }
+
+  function render() {
+    const items = filtered();
+    const grid = document.getElementById('grid');
+    const label = document.getElementById('section-label');
+    const count = document.getElementById('result-count');
+
+    label.textContent = currentFilter === 'All' ? 'ALL DRAWINGS' : currentFilter + ' DRAWINGS';
+    count.textContent = `${items.length} item${items.length !== 1 ? 's' : ''}`;
+
+    if (!items.length) {
+      grid.innerHTML = '<div class="empty-state">No drawings found matching your criteria.</div>';
+      return;
+    }
+
+    grid.innerHTML = items.map((d, i) => `
+      <div class="card" data-id="${d.id}">
+        <div class="card-img">
+          <img src="${d.img}" alt="${d.title}" loading="lazy"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+          <div class="card-img-placeholder" style="display:none">
+            <div class="placeholder-icon">⬜</div>
+          </div>
+          <div class="card-overlay">
+            <a href="${d.img}" class="overlay-btn btn-img" target="_blank" download>IMG</a>
+            <a href="${d.pdf}" class="overlay-btn btn-pdf" target="_blank" download>PDF</a>
+            <a href="${d.dwg}" class="overlay-btn btn-dwg" download>DWG</a>
+          </div>
+        </div>
+        <div class="card-info">
+          <div>
+            <div class="card-title">${d.title}</div>
+            <span class="category-pill ${pillClass(d.category)}">${d.category}</span>
+          </div>
+          <div class="card-index">${String(i + 1).padStart(2, '0')}</div>
+        </div>
+      </div>
+    `).join('');
+
+    // Open modal on card click (not on button/link click)
+    grid.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', e => {
+        if (e.target.closest('.overlay-btn')) return;
+        const id = card.dataset.id;
+        const item = ALL.find(d => d.id === id);
+        openModal(item);
+      });
+    });
+  }
+
+  // ── MODAL ────────────────────────────────────────────────────────────────
+  function openModal(item) {
+    document.getElementById('modal-img').src = item.img;
+    document.getElementById('modal-img').alt = item.title;
+    document.getElementById('modal-title').textContent = item.title;
+    document.getElementById('modal-desc').textContent = item.desc || '';
+
+    // Remove old thumbs if any
+    const oldThumbs = document.getElementById('modal-thumbs');
+    if (oldThumbs) oldThumbs.remove();
+
+    // Multi-image thumbnail strip for projects
+    if (item.images && item.images.length > 1) {
+      const thumbs = item.images.map((src, i) => `
+        <img src="${src}" data-src="${src}"
+          style="width:70px;height:50px;object-fit:cover;border:2px solid ${i===0?'var(--accent)':'var(--border)'};border-radius:2px;cursor:none;transition:border-color 0.15s;"
+          class="modal-thumb" />`).join('');
+      document.getElementById('modal-desc').insertAdjacentHTML('afterend',
+        `<div id="modal-thumbs" style="display:flex;gap:0.5rem;margin-top:0.9rem;flex-wrap:wrap">${thumbs}</div>`);
+      setTimeout(() => {
+        document.querySelectorAll('.modal-thumb').forEach(t => {
+          t.addEventListener('click', () => {
+            document.getElementById('modal-img').src = t.dataset.src;
+            document.querySelectorAll('.modal-thumb').forEach(x => x.style.borderColor = 'var(--border)');
+            t.style.borderColor = 'var(--accent)';
+          });
+        });
+      }, 0);
+    }
+
+    let actions = `<a href="${item.img}" class="modal-btn modal-btn-primary" download>↓ Image</a>`;
+    if (item.pdf) actions += `<a href="${item.pdf}" class="modal-btn modal-btn-secondary" target="_blank" download>↓ PDF</a>`;
+    if (item.dwg) actions += `<a href="${item.dwg}" class="modal-btn modal-btn-dwg" download>↓ DWG</a>`;
+    if (item.extraDwg) item.extraDwg.forEach(e => {
+      actions += `<a href="${e.file}" class="modal-btn modal-btn-dwg" download style="font-size:0.62rem">↓ ${e.label}</a>`;
+    });
+    document.getElementById('modal-actions').innerHTML = actions;
+    document.getElementById('modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal-overlay')) closeModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // ── FILTERS ──────────────────────────────────────────────────────────────
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  document.querySelectorAll('.filter-nav').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      currentFilter = a.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === currentFilter);
+      });
+      render();
+      document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  document.getElementById('search').addEventListener('input', e => {
+    searchTerm = e.target.value.toLowerCase().trim();
+    render();
+  });
+
+  // ── INIT ─────────────────────────────────────────────────────────────────
+  render();
+</script>
+</body>
+</html>
